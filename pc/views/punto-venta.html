@@ -10915,6 +10915,12 @@ _Sistema de Gestión Ferrisoluciones_`;
             if (tipo !== 'AYUDA_VENTAS') cerrarAlertasLocal();
             if (alerta.confirmar && !await window.showCustomConfirm('¿Enviar al grupo el aviso de ' + (tipo === 'PROVEEDOR_NUEVO' ? 'proveedor nuevo' : 'cliente problemático') + '?')) return;
             if (typeof posApiRequest !== 'function') throw new Error('Servicio de avisos no disponible');
+            // Alexa de la oficina: en paralelo al WhatsApp; si uno falla, el otro sale igual.
+            posApiRequest('/api/alexa/ayuda', { method: 'POST', body: JSON.stringify({ tipo }) })
+                .catch(error => {
+                    console.error('No se pudo anunciar en Alexa:', error);
+                    window.app?.showToast?.('No sonó la Alexa de la oficina', 'warning', 5000);
+                });
             const usuario = obtenerUsuarioActual();
             const fecha = new Date().toLocaleString('es-EC', {timeZone:'America/Guayaquil'});
             const texto = alerta.texto + '\n\n*Solicita:* ' + (usuario?.nombre || usuario?.email || 'Usuario del POS') + '\n*Fecha y hora:* ' + fecha + '\nFerrisoluciones';
